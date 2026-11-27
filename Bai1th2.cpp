@@ -95,35 +95,41 @@ void insert_Before(LList* L, Node* q, Data x) {
         L->spt++;
     }
 }
-void deleteByName(LList* L, char ten[]) {
-    Node* p = L->pHead;
-    Node* prev = NULL;
-    int count = 0;
-    while (p != NULL) {
-        Node* nextNode = p->link;
-        if (strcmp(p->infor.hoten, ten) == 0) {
-            if (p == L->pHead && p == L->pTail) {
-                L->pHead = L->pTail = NULL;
-            } else if (p == L->pHead) {
-                L->pHead = p->link;
-            } else if (p == L->pTail) {
-                L->pTail = prev;
-                L->pTail->link = NULL;
-            } else {
-                prev->link = p->link;
-            }
-            free(p);
-            L->spt--;
-            count++;
-        } else {
-            prev = p;
-        }
-        p = nextNode;
+void del_Head(LList *L) {
+    Node *pp;
+    if (emptyList(*L)) return;
+    else {
+        pp = L->pHead;
+        L->pHead = pp->link;
+        free(pp);
+        L->spt--;
+        if (L->pHead == NULL) L->pTail = NULL;
     }
-    if (count > 0)
-        printf("Da xoa %d sinh vien co ten '%s'.\n", count, ten);
+}
+void del_After(LList *L, Node *q) {
+    Node *pp;
+    if (NULL == q || NULL == q->link) return;
+    else {
+        pp = q->link; 
+        q->link = pp->link;
+        if (NULL == L->pTail || pp == L->pTail)
+            L->pTail = q;
+        free(pp);
+        L->spt--;
+    }
+}
+void del_K(DList *L, char K[30]) {
+    Node *pp = L->pHead, *q;
+    while (pp != NULL && !strstr(pp->infor.hoten, K))
+    	  q = pp; 
+        pp = pp->next;
+    if (NULL == pp) return;
     else
-        printf("Khong tim thay sinh vien ten '%s'!\n", ten);
+        if (pp == L->pHead) del_Head(L);
+        else {
+            q = pp->prev;
+            del_After(L, q);
+        }
 }
 void nhap(Data* x) {
     printf("Nhap ma sinh vien: ");
